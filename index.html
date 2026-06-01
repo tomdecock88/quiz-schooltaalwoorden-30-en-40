@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus 1 - Schooltaalwoordenquiz</title>
+  <style>
+    :root{
+      --yellow:#ffd84d;
+      --yellow-dark:#e0ad00;
+      --grey:#f1f1f1;
+      --darkgrey:#555;
+      --black:#111;
+      --white:#fff;
+      --good:#1f8f46;
+      --bad:#c0392b;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      font-family:Aptos, Calibri, Arial, sans-serif;
+      background:linear-gradient(135deg, #fff9d8 0%, #f2f2f2 55%, #ffffff 100%);
+      color:var(--black);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:22px;
+    }
+
+    .app{
+      width:min(980px, 100%);
+      background:var(--white);
+      border:4px solid var(--yellow);
+      border-radius:28px;
+      box-shadow:0 12px 30px rgba(0,0,0,.16);
+      overflow:hidden;
+    }
+
+    header{
+      background:linear-gradient(90deg, var(--yellow), #ffe985);
+      padding:22px 28px;
+      border-bottom:3px solid #dedede;
+    }
+
+    header h1{
+      margin:0 0 6px;
+      font-size:clamp(28px, 4vw, 42px);
+      line-height:1.05;
+    }
+
+    header p{
+      margin:0;
+      font-size:clamp(17px, 2vw, 21px);
+    }
+
+    main{padding:28px}
+
+    .screen{display:none}
+    .screen.active{display:block}
+
+    .card{
+      background:#fff;
+      border:2px solid #ddd;
+      border-radius:22px;
+      padding:24px;
+      box-shadow:0 6px 14px rgba(0,0,0,.08);
+    }
+
+    label{
+      display:block;
+      font-weight:700;
+      font-size:22px;
+      margin-bottom:10px;
+    }
+
+    input{
+      width:100%;
+      font-size:22px;
+      padding:14px 16px;
+      border:3px solid #ccc;
+      border-radius:16px;
+      margin-bottom:18px;
+      font-family:inherit;
+    }
+
+    button{
+      font-family:inherit;
+      border:0;
+      border-radius:18px;
+      padding:14px 20px;
+      font-size:20px;
+      font-weight:800;
+      cursor:pointer;
+      background:var(--yellow);
+      color:#111;
+      box-shadow:0 5px 0 var(--yellow-dark);
+      transition:transform .08s ease, box-shadow .08s ease, background .2s ease;
+    }
+
+    button:hover{background:#ffdf68}
+    button:active{
+      transform:translateY(4px);
+      box-shadow:0 1px 0 var(--yellow-dark);
+    }
+
+    .secondary{
+      background:#e8e8e8;
+      box-shadow:0 5px 0 #aaa;
+    }
+
+    .topbar{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:18px;
+      align-items:center;
+      margin-bottom:20px;
+    }
+
+    .student{
+      font-size:20px;
+      font-weight:700;
+      color:#333;
+    }
+
+    .score-pill{
+      background:#f2f2f2;
+      border:2px solid #d5d5d5;
+      border-radius:999px;
+      padding:10px 16px;
+      font-size:20px;
+      font-weight:800;
+      white-space:nowrap;
+    }
+
+    .path-wrap{
+      position:relative;
+      margin:18px 0 30px;
+      padding:28px 10px 38px;
+      border-radius:20px;
+      background:linear-gradient(#fafafa, #f1f1f1);
+      border:2px dashed #c7c7c7;
+      overflow:hidden;
+    }
+
+    .path{
+      position:relative;
+      height:16px;
+      background:#ddd;
+      border-radius:999px;
+      margin:0 48px;
+      box-shadow:inset 0 2px 4px rgba(0,0,0,.18);
+    }
+
+    .path-fill{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg, #ffd84d, #ffe985);
+      border-radius:999px;
+      transition:width .7s ease;
+    }
+
+    .stickman{
+      position:absolute;
+      left:48px;
+      top:8px;
+      width:62px;
+      height:82px;
+      transform:translateX(-28px);
+      transition:left .7s ease;
+    }
+
+    .head{
+      width:22px;height:22px;border:4px solid #111;border-radius:50%;
+      position:absolute;left:20px;top:0;background:#fff;
+    }
+    .body{position:absolute;left:30px;top:25px;width:4px;height:27px;background:#111;border-radius:4px}
+    .arm{position:absolute;top:31px;width:26px;height:4px;background:#111;border-radius:4px;transform-origin:center}
+    .arm.left{left:7px;transform:rotate(-25deg)}
+    .arm.right{left:30px;transform:rotate(25deg)}
+    .leg{position:absolute;top:50px;width:28px;height:4px;background:#111;border-radius:4px;transform-origin:left}
+    .leg.left{left:30px;transform:rotate(125deg)}
+    .leg.right{left:31px;transform:rotate(55deg)}
+
+    .bubble{
+      position:absolute;
+      left:58px;
+      top:0px;
+      min-width:150px;
+      background:#fff;
+      border:3px solid #111;
+      border-radius:16px;
+      padding:8px 11px;
+      font-weight:800;
+      font-size:16px;
+      opacity:0;
+      transform:scale(.8);
+      transition:opacity .2s ease, transform .2s ease;
+      pointer-events:none;
+    }
+
+    .bubble.show{
+      opacity:1;
+      transform:scale(1);
+    }
+
+    .stickman.good .head{animation:nod 3s ease}
+    .stickman.good .arm.left{animation:cheerLeft 3s ease}
+    .stickman.good .arm.right{animation:cheerRight 3s ease}
+    .stickman.bad{animation:shake 3s ease}
+    .stickman.bad .arm.left,.stickman.bad .arm.right{background:#c0392b}
+
+    @keyframes nod{
+      0%,100%{transform:translateY(0)}
+      20%,50%{transform:translateY(-4px)}
+      35%,65%{transform:translateY(2px)}
+    }
+    @keyframes cheerLeft{
+      0%,100%{transform:rotate(-25deg)}
+      25%,70%{transform:rotate(-95deg)}
+    }
+    @keyframes cheerRight{
+      0%,100%{transform:rotate(25deg)}
+      25%,70%{transform:rotate(-70deg)}
+    }
+    @keyframes shake{
+      0%,100%{transform:translateX(-28px)}
+      15%,35%,55%{transform:translateX(-38px)}
+      25%,45%,65%{transform:translateX(-18px)}
+    }
+
+    .question-meta{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      color:#444;
+      font-weight:800;
+      font-size:18px;
+      margin-bottom:12px;
+    }
+
+    .question{
+      font-size:clamp(24px, 3vw, 34px);
+      line-height:1.25;
+      font-weight:900;
+      margin:10px 0 22px;
+    }
+
+    .answers{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+    }
+
+    .answer{
+      text-align:left;
+      background:#f8f8f8;
+      box-shadow:none;
+      border:3px solid #d5d5d5;
+      font-size:21px;
+      font-weight:800;
+      min-height:72px;
+    }
+
+    .answer:hover{
+      background:#fff7ce;
+      border-color:var(--yellow-dark);
+    }
+
+    .answer.correct{
+      background:#dff5e7;
+      border-color:var(--good);
+    }
+
+    .answer.wrong{
+      background:#fde4e1;
+      border-color:var(--bad);
+    }
+
+    .feedback{
+      margin-top:18px;
+      border-radius:18px;
+      padding:16px 18px;
+      font-size:21px;
+      font-weight:800;
+      display:none;
+    }
+
+    .feedback.good{
+      display:block;
+      background:#dff5e7;
+      border:3px solid var(--good);
+    }
+
+    .feedback.bad{
+      display:block;
+      background:#fde4e1;
+      border:3px solid var(--bad);
+    }
+
+    .end-score{
+      font-size:42px;
+      font-weight:900;
+      margin:12px 0;
+      background:#fff5bd;
+      border:3px solid var(--yellow-dark);
+      border-radius:22px;
+      padding:18px;
+      text-align:center;
+    }
+
+    .word-list{
+      columns:2;
+      font-size:18px;
+      line-height:1.7;
+      margin-top:16px;
+    }
+
+    .button-row{
+      display:flex;
+      gap:14px;
+      flex-wrap:wrap;
+      margin-top:18px;
+    }
+
+    @media (max-width:720px){
+      main{padding:18px}
+      .answers{grid-template-columns:1fr}
+      .topbar{grid-template-columns:1fr}
+      .score-pill{width:max-content}
+      .word-list{columns:1}
+      .path{margin:0 35px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Campus 1 — Schooltaalwoorden</h1>
+      <p>Hoofdstuk 30 en 40 · Kies het juiste antwoord en verzamel punten.</p>
+    </header>
+
+    <main>
+      <section id="startScreen" class="screen active">
+        <div class="card">
+          <label for="studentName">Voornaam en naam</label>
+          <input id="studentName" type="text" placeholder="Typ hier je naam..." autocomplete="name" />
+          <p style="font-size:20px;line-height:1.45">
+            Je krijgt telkens een andere reeks vragen. Lees de beschrijving goed en klik het juiste schooltaalwoord aan.
+          </p>
+          <button id="startBtn">Start de quiz</button>
+        </div>
+      </section>
+
+      <section id="quizScreen" class="screen">
+        <div class="topbar">
+          <div class="student" id="studentLabel"></div>
+          <div class="score-pill" id="scoreLabel">Score: 0</div>
+        </div>
+
+        <div class="path-wrap">
+          <div class="path"><div class="path-fill" id="pathFill"></div></div>
+          <div class="stickman" id="stickman">
+            <div class="head"></div><div class="body"></div>
+            <div class="arm left"></div><div class="arm right"></div>
+            <div class="leg left"></div><div class="leg right"></div>
+            <div class="bubble" id="bubble">Goed bezig!</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="question-meta">
+            <span id="questionCount"></span>
+            <span id="chapterLabel"></span>
+          </div>
+          <div class="question" id="questionText"></div>
+          <div class="answers" id="answers"></div>
+          <div class="feedback" id="feedback"></div>
+        </div>
+      </section>
+
+      <section id="endScreen" class="screen">
+        <div class="card">
+          <h2 style="font-size:36px;margin-top:0">Quiz klaar!</h2>
+          <p id="endName" style="font-size:22px;font-weight:800"></p>
+          <div class="end-score" id="finalScore"></div>
+          <p id="endFeedback" style="font-size:22px;line-height:1.45"></p>
+          <div class="button-row">
+            <button id="restartBtn">Maak opnieuw met andere vragen</button>
+            <button class="secondary" id="newStudentBtn">Nieuwe leerling</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+<script>
+const words = [
+  {w:"beknopt", pos:"bijvoeglijk naamwoord", ch:"30", meaning:"kort maar duidelijk; zonder overbodige uitleg"},
+  {w:"registreren", pos:"werkwoord", ch:"30", meaning:"gegevens opschrijven of digitaal bewaren"},
+  {w:"dergelijk", pos:"bijvoeglijk naamwoord", ch:"30", meaning:"zoiets; van die soort"},
+  {w:"overbodig", pos:"bijvoeglijk naamwoord", ch:"30", meaning:"niet nodig; te veel"},
+  {w:"beoordelen", pos:"werkwoord", ch:"30", meaning:"zeggen of iets goed, fout, sterk of zwak is"},
+  {w:"het alternatief", pos:"zelfstandig naamwoord", ch:"30", meaning:"een andere mogelijkheid of keuze"},
+  {w:"correct", pos:"bijvoeglijk naamwoord", ch:"30", meaning:"juist; zonder fouten"},
+  {w:"opsommen", pos:"werkwoord", ch:"30", meaning:"één voor één noemen in een lijst"},
+  {w:"aantonen", pos:"werkwoord", ch:"30", meaning:"duidelijk bewijzen of laten zien"},
+  {w:"aanvinken", pos:"werkwoord", ch:"30", meaning:"een vakje aankruisen"},
+  {w:"adviseren", pos:"werkwoord", ch:"30", meaning:"raad geven"},
+  {w:"afraden", pos:"werkwoord", ch:"30", meaning:"zeggen dat iemand iets beter niet doet"},
+  {w:"corrigeren", pos:"werkwoord", ch:"30", meaning:"fouten verbeteren"},
+  {w:"ontwikkelen", pos:"werkwoord", ch:"30", meaning:"maken, laten groeien of verder uitwerken"},
+  {w:"overlopen", pos:"werkwoord", ch:"30", meaning:"samen stap voor stap bekijken"},
+  {w:"toepassen", pos:"werkwoord", ch:"30", meaning:"gebruiken in een situatie of oefening"},
+  {w:"staven", pos:"werkwoord", ch:"30", meaning:"ondersteunen met bewijs of voorbeelden"},
+  {w:"beschaafd", pos:"bijvoeglijk naamwoord", ch:"30", meaning:"beleefd en netjes"},
+  {w:"de versie", pos:"zelfstandig naamwoord", ch:"30", meaning:"een bepaalde vorm van een tekst, programma of verhaal"},
+  {w:"het advies", pos:"zelfstandig naamwoord", ch:"30", meaning:"raad; wat iemand je aanraadt"},
+  {w:"de toepassing", pos:"zelfstandig naamwoord", ch:"30", meaning:"de manier waarop je iets gebruikt"},
+  {w:"afleiden", pos:"werkwoord", ch:"40", meaning:"uit informatie een besluit halen"},
+  {w:"bereiken", pos:"werkwoord", ch:"40", meaning:"ergens aankomen of een doel halen"},
+  {w:"controleren", pos:"werkwoord", ch:"40", meaning:"nakijken of iets klopt"},
+  {w:"raadplegen", pos:"werkwoord", ch:"40", meaning:"informatie opzoeken in een bron"},
+  {w:"overkomen", pos:"werkwoord", ch:"40", meaning:"gebeuren; iemand meemaken"},
+  {w:"situeren", pos:"werkwoord", ch:"40", meaning:"zeggen waar of wanneer iets plaatsvindt"},
+  {w:"willekeurig", pos:"bijvoeglijk naamwoord", ch:"40", meaning:"zonder vaste volgorde; zomaar gekozen"},
+  {w:"toelichten", pos:"werkwoord", ch:"40", meaning:"uitleg geven bij iets"},
+  {w:"de combinatie", pos:"zelfstandig naamwoord", ch:"40", meaning:"twee of meer dingen samen"},
+  {w:"de presentatie", pos:"zelfstandig naamwoord", ch:"40", meaning:"een uitleg of voorstelling voor een publiek"},
+  {w:"de techniek", pos:"zelfstandig naamwoord", ch:"40", meaning:"een manier waarop je iets doet of maakt"},
+  {w:"creatief", pos:"bijvoeglijk naamwoord", ch:"40", meaning:"origineel; met nieuwe ideeën"},
+  {w:"precies", pos:"bijvoeglijk naamwoord/bijwoord", ch:"40", meaning:"heel juist of exact"},
+  {w:"realistisch", pos:"bijvoeglijk naamwoord", ch:"40", meaning:"zoals het echt kan zijn; haalbaar"},
+  {w:"volledig", pos:"bijvoeglijk naamwoord", ch:"40", meaning:"helemaal; niets ontbreekt"}
+];
+
+const forms = [
+  {question:"Welk woord is een werkwoord?", answerType:"werkwoord"},
+  {question:"Welk woord is een zelfstandig naamwoord?", answerType:"zelfstandig naamwoord"},
+  {question:"Welk woord is een bijvoeglijk naamwoord?", answerType:"bijvoeglijk naamwoord"}
+];
+
+let studentName = "";
+let score = 0;
+let current = 0;
+let quizQuestions = [];
+let round = Number(localStorage.getItem("campusQuizRound") || "0");
+
+const startScreen = document.getElementById("startScreen");
+const quizScreen = document.getElementById("quizScreen");
+const endScreen = document.getElementById("endScreen");
+const startBtn = document.getElementById("startBtn");
+const restartBtn = document.getElementById("restartBtn");
+const newStudentBtn = document.getElementById("newStudentBtn");
+const studentNameInput = document.getElementById("studentName");
+const studentLabel = document.getElementById("studentLabel");
+const scoreLabel = document.getElementById("scoreLabel");
+const questionCount = document.getElementById("questionCount");
+const chapterLabel = document.getElementById("chapterLabel");
+const questionText = document.getElementById("questionText");
+const answersBox = document.getElementById("answers");
+const feedback = document.getElementById("feedback");
+const pathFill = document.getElementById("pathFill");
+const stickman = document.getElementById("stickman");
+const bubble = document.getElementById("bubble");
+const endName = document.getElementById("endName");
+const finalScore = document.getElementById("finalScore");
+const endFeedback = document.getElementById("endFeedback");
+
+function shuffle(array){
+  const a = [...array];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function sample(array, n){
+  return shuffle(array).slice(0,n);
+}
+
+function makeMeaningQuestion(item){
+  const wrong = sample(words.filter(x=>x.w!==item.w),3).map(x=>x.w);
+  return {
+    type:"betekenis",
+    ch:item.ch,
+    prompt:`Welk schooltaalwoord past bij deze beschrijving: “${item.meaning}”?`,
+    answer:item.w,
+    options:shuffle([item.w, ...wrong]),
+    explanation:`“${item.w}” betekent: ${item.meaning}.`
+  };
+}
+
+function makeContextQuestion(item){
+  const templates = {
+    "registreren":"De leerkracht vraagt om je naam in te vullen zodat hij je deelname kan ___ .",
+    "beoordelen":"De leerkracht zal je tekst ___ op inhoud, spelling en zinsbouw.",
+    "opsommen":"Kun je drie voordelen van lezen ___?",
+    "aantonen":"Met een voorbeeld kun je ___ dat je de regel begrijpt.",
+    "aanvinken":"Je moet het juiste antwoord in het vakje ___ .",
+    "adviseren":"De coach zal je ___ over een goede studiemethode.",
+    "afraden":"Ik zou je ___ om pas de avond voor de toets te leren.",
+    "corrigeren":"Lees je tekst na en probeer je fouten te ___ .",
+    "ontwikkelen":"We gaan samen een nieuw idee ___ .",
+    "overlopen":"Voor de toets zullen we de leerstof nog eens ___ .",
+    "toepassen":"Je moet de spellingregel in een nieuwe zin ___ .",
+    "staven":"Je mening moet je ___ met minstens één argument.",
+    "afleiden":"Uit de grafiek kun je ___ dat het aantal stijgt.",
+    "bereiken":"Met dagelijks oefenen kun je je doel ___ .",
+    "controleren":"Je moet je antwoord nog eens ___ .",
+    "raadplegen":"Bij twijfel mag je het woordenboek ___ .",
+    "overkomen":"Wat is jou gisteren precies ___?",
+    "situeren":"Kun je het verhaal in tijd en plaats ___?",
+    "toelichten":"Wil je je antwoord wat meer ___?"
+  };
+  let prompt = templates[item.w] || `Welke keuze past het best in deze zin: “Deze uitleg is ${item.meaning}.”`;
+  const wrong = sample(words.filter(x=>x.w!==item.w),3).map(x=>x.w.replace(/^de |^het /,""));
+  return {
+    type:"context",
+    ch:item.ch,
+    prompt,
+    answer:item.w.replace(/^de |^het /,""),
+    options:shuffle([item.w.replace(/^de |^het /,""), ...wrong]),
+    explanation:`In deze context past “${item.w}”.`
+  };
+}
+
+function makeFormQuestion(form){
+  const correctPool = words.filter(x => {
+    if(form.answerType === "werkwoord") return x.pos.includes("werkwoord");
+    if(form.answerType === "zelfstandig naamwoord") return x.pos.includes("zelfstandig naamwoord");
+    return x.pos.includes("bijvoeglijk naamwoord");
+  });
+  const wrongPool = words.filter(x => {
+    if(form.answerType === "werkwoord") return !x.pos.includes("werkwoord");
+    if(form.answerType === "zelfstandig naamwoord") return !x.pos.includes("zelfstandig naamwoord");
+    return !x.pos.includes("bijvoeglijk naamwoord");
+  });
+  const correct = sample(correctPool,1)[0];
+  const wrong = sample(wrongPool,3).map(x=>x.w);
+  return {
+    type:"woordsoort",
+    ch:correct.ch,
+    prompt:form.question,
+    answer:correct.w,
+    options:shuffle([correct.w, ...wrong]),
+    explanation:`“${correct.w}” is een ${correct.pos}.`
+  };
+}
+
+function buildQuiz(){
+  round++;
+  localStorage.setItem("campusQuizRound", String(round));
+
+  const chapter30 = words.filter(w=>w.ch==="30");
+  const chapter40 = words.filter(w=>w.ch==="40");
+
+  const selectedMeanings = [
+    ...sample(round % 2 ? chapter30 : chapter40, 5),
+    ...sample(round % 2 ? chapter40 : chapter30, 5)
+  ].map(makeMeaningQuestion);
+
+  const verbsWithContext = words.filter(w=>w.pos.includes("werkwoord"));
+  const selectedContext = sample(verbsWithContext, 5).map(makeContextQuestion);
+
+  const selectedForms = [
+    makeFormQuestion(forms[0]),
+    makeFormQuestion(forms[1]),
+    makeFormQuestion(forms[2])
+  ];
+
+  quizQuestions = shuffle([...selectedMeanings, ...selectedContext, ...selectedForms]).slice(0,15);
+}
+
+function showScreen(screen){
+  [startScreen, quizScreen, endScreen].forEach(s=>s.classList.remove("active"));
+  screen.classList.add("active");
+}
+
+function updateProgress(){
+  const total = quizQuestions.length;
+  const pct = total === 0 ? 0 : (current / total) * 100;
+  pathFill.style.width = pct + "%";
+  const wrap = document.querySelector(".path-wrap").clientWidth;
+  const left = 48 + ((wrap - 96) * pct / 100);
+  stickman.style.left = left + "px";
+}
+
+function showQuestion(){
+  const q = quizQuestions[current];
+  questionCount.textContent = `Vraag ${current + 1} van ${quizQuestions.length}`;
+  chapterLabel.textContent = `Hoofdstuk ${q.ch} · ${q.type}`;
+  questionText.textContent = q.prompt;
+  answersBox.innerHTML = "";
+  feedback.className = "feedback";
+  feedback.textContent = "";
+  scoreLabel.textContent = `Score: ${score}`;
+  updateProgress();
+
+  q.options.forEach(opt=>{
+    const btn = document.createElement("button");
+    btn.className = "answer";
+    btn.textContent = opt;
+    btn.addEventListener("click",()=>answerQuestion(btn,opt));
+    answersBox.appendChild(btn);
+  });
+}
+
+function react(good, text){
+  stickman.classList.remove("good","bad");
+  bubble.textContent = text;
+  bubble.classList.add("show");
+  void stickman.offsetWidth;
+  stickman.classList.add(good ? "good" : "bad");
+  setTimeout(()=>{
+    stickman.classList.remove("good","bad");
+    bubble.classList.remove("show");
+  },3000);
+}
+
+function answerQuestion(button, chosen){
+  const q = quizQuestions[current];
+  const allButtons = [...document.querySelectorAll(".answer")];
+  allButtons.forEach(b=>b.disabled = true);
+
+  const correct = chosen === q.answer;
+  if(correct){
+    score++;
+    button.classList.add("correct");
+    feedback.className = "feedback good";
+    feedback.textContent = "Juist! " + q.explanation;
+    react(true, "Top!");
+  }else{
+    button.classList.add("wrong");
+    allButtons.find(b=>b.textContent===q.answer)?.classList.add("correct");
+    feedback.className = "feedback bad";
+    feedback.textContent = `Niet juist. Het juiste antwoord is “${q.answer}”. ${q.explanation}`;
+    react(false, "Oeps!");
+  }
+
+  scoreLabel.textContent = `Score: ${score}`;
+  current++;
+  updateProgress();
+
+  setTimeout(()=>{
+    if(current < quizQuestions.length){
+      showQuestion();
+    }else{
+      finishQuiz();
+    }
+  },3000);
+}
+
+function finishQuiz(){
+  updateProgress();
+  showScreen(endScreen);
+  endName.textContent = `${studentName}, dit is je resultaat:`;
+  finalScore.textContent = `${score} / ${quizQuestions.length}`;
+
+  const pct = score / quizQuestions.length;
+  if(pct >= .85){
+    endFeedback.textContent = "Knap werk! Je kent de meeste schooltaalwoorden heel goed. Je mag jezelf een echte woordkampioen noemen.";
+  }else if(pct >= .65){
+    endFeedback.textContent = "Goed gedaan! Je begrijpt al veel woorden. Oefen vooral de woorden waarbij je twijfelde nog eens.";
+  }else if(pct >= .45){
+    endFeedback.textContent = "Je bent op weg. Lees de beschrijvingen opnieuw en probeer de quiz nog eens met een nieuwe vragenreeks.";
+  }else{
+    endFeedback.textContent = "Nog wat oefenen is nodig. Geen probleem: maak de quiz opnieuw en probeer per woord de betekenis hardop te zeggen.";
+  }
+}
+
+function startQuiz(keepName=false){
+  const typedName = studentNameInput.value.trim();
+  if(!keepName && typedName.length < 2){
+    studentNameInput.focus();
+    studentNameInput.style.borderColor = "#c0392b";
+    return;
+  }
+  studentNameInput.style.borderColor = "#ccc";
+  if(!keepName) studentName = typedName;
+
+  score = 0;
+  current = 0;
+  buildQuiz();
+  studentLabel.textContent = `Leerling: ${studentName}`;
+  showScreen(quizScreen);
+  showQuestion();
+}
+
+startBtn.addEventListener("click",()=>startQuiz(false));
+studentNameInput.addEventListener("keydown", e=>{
+  if(e.key==="Enter") startQuiz(false);
+});
+restartBtn.addEventListener("click",()=>startQuiz(true));
+newStudentBtn.addEventListener("click",()=>{
+  studentNameInput.value = "";
+  showScreen(startScreen);
+  setTimeout(()=>studentNameInput.focus(),50);
+});
+</script>
+</body>
+</html>
